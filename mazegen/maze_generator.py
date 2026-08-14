@@ -208,37 +208,38 @@ class MazeGenerator:
                         self.blocked_cells.add(pos)
                         self.grid[pos[1]][pos[0]] = 15  # Keep fully closed
 
-    def carve_perfect_maze(self) -> None:
-        """Generate a perfect maze using randomized depth-first search.
-    
-        The algorithm starts from the entry cell and recursively explores
-        random unvisited neighbors while removing walls between connected
-        cells. Backtracking is used when no available neighbors remain.
-    
-        Raises:
-            MazeGenerationError: If the maze cannot be generated correctly.
-        """
+    def carve_perfect_maze(self, callback=None) -> None:
+
         self.embed_42_pattern()
-    
+
         start = self.entry
         visited: Set[Tuple[int, int]] = {start}
         stack: List[Tuple[int, int]] = [start]
-    
+
+        if callback:
+            callback(self, visited, stack)
+
         while stack:
+
             x, y = stack[-1]
-    
+
             moves = self.valid_moves(x, y, visited)
-    
+
             if moves:
+
                 (next_x, next_y), direction = self.rng.choice(moves)
-    
+
                 self.remove_wall(x, y, direction)
-    
+
                 visited.add((next_x, next_y))
                 stack.append((next_x, next_y))
+
             else:
                 stack.pop()
-    
+
+            if callback:
+                callback(self, visited, stack)
+
         self.enforce_border_walls()
 
     def carve_pacman_maze(self) -> None:
@@ -282,19 +283,3 @@ class MazeGenerator:
         reachable = self._bfs_reachable(self.entry)
         total_open_cells = self.width * self.height - len(self.blocked_cells)
         return len(reachable) == total_open_cells
-
-
-if __name__ == "__main__":
-    gen = MazeGenerator(3, 3, (0, 0), (2, 2))
-
-    print("before:", gen.grid[0][0], bin(gen.grid[0][0]))
-
-    gen.grid[0][0] &= ~gen.directions["E"]
-    gen.grid[1][0] &= ~gen.directions["N"]
-    gen.grid[2][0] &= ~gen.directions["S"]
-    gen.grid[2][1] &= ~gen.directions["W"]
-
-    print(gen.grid)
-    for i in range(len(gen.grid)):
-        for j in range(len(gen.grid[i])):
-            print(gen.grid[i][j], bin(gen.grid[i][j]))
