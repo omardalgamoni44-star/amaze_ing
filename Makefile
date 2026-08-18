@@ -1,21 +1,30 @@
+PYTHON = python3
+PIP = pip3
+CONFIG = config.txt
+
 .PHONY: install run debug clean lint lint-strict
 
 install:
-	pip install -r requirements.txt
+	$(PIP) install -e .
 
 run:
-	python3 a_maze_ing.py config.txt
+	$(PYTHON) a_maze_ing.py $(CONFIG)
+
+build:
+	$(PYTHON) -m build
 
 debug:
-	python3 -m pdb a_maze_ing.py config.txt
+	$(PYTHON) -m pdb a_maze_ing.py $(CONFIG)
 
 clean:
-	rm -rf __pycache__ .mypy_cache
-	find . -name "*.pyc" -delete
+	rm -rf __pycache__
+	rm -rf mazegen/__pycache__
+	rm -rf .mypy_cache
 
 lint:
 	flake8 .
 	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+
 
 lint-strict:
 	flake8 .

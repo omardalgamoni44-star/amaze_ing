@@ -1,0 +1,6 @@
+venv/
+.venv/
+env/
+maze.txt
+__pycache__/
+*.egg-info/

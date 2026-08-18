@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "a_maze_ing"
+version = "1.0.0"
+description = "this is a maze generator project using python"
+readme = "README.md"
+requires-python = ">=3.10"
+
+authors = [
+    {name = "Omar Dalgamoni", email = "omardalgamoni44@gmail.com"},
+    {name = "Ali Migdadi", email = " omardalgamoni44@gmail.com"}
+]
+
+keywords = [
+    "maze",
+    "maze-generator",
+    "maze-solving",
+    "dfs",
+    "bfs"
+]
+
+[project.urls]
+Reopsitory = "https://github.com/omardalgamoni44-star/amaze_ing"
+
+
+[tool.hatch.build.targets.wheel]
+packages = ["mazegen"]
