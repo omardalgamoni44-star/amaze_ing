@@ -1,8 +1,10 @@
 import sys
+from typing import Dict, Tuple, Optional
+
 from mazegen.maze_generator import MazeGenerator
 
 
-def read_config(filename):
+def read_config(filename: str) -> Dict[str, str]:
 
     config = {}
 
@@ -35,7 +37,9 @@ def read_config(filename):
     return config
 
 
-def validate_config(config):
+def validate_config(
+    config: Dict[str, str]
+) -> Tuple[int, int, Tuple[int, int], Tuple[int, int]]:
 
     required = [
         "WIDTH",
@@ -74,7 +78,7 @@ def validate_config(config):
     if "SEED" in config:
         int(config["SEED"])
 
-    def position(value, name):
+    def position(value: str, name: str) -> Tuple[int, int]:
 
         try:
             x, y = map(int, value.split(","))
@@ -125,13 +129,13 @@ def validate_config(config):
 
 
 def create_maze(
-    width,
-    height,
-    entry,
-    exit_pos,
-    perfect,
-    seed
-):
+    width: int,
+    height: int,
+    entry: Tuple[int, int],
+    exit_pos: Tuple[int, int],
+    perfect: bool,
+    seed: Optional[int]
+) -> MazeGenerator:
 
     maze = MazeGenerator(
         height,
@@ -152,7 +156,7 @@ def create_maze(
     return maze
 
 
-def main():
+def main() -> None:
 
     if len(sys.argv) != 2:
 

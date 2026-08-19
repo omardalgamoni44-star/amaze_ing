@@ -1,31 +1,36 @@
-from typing import Dict, Tuple
+from typing import Dict
 
 
-def read_config(filename: str) -> Dict:
+def read_config(filename: str) -> Dict[str, str]:
     """Read maze configuration from a file."""
 
-    config = {}
+    config: Dict[str, str] = {}
 
     with open(filename, "r") as file:
 
         for line in file:
 
-            key, value = line.strip().split("=")
+            line = line.strip()
 
-            config[key] = value
+            if not line:
+                continue
 
+            if line.startswith("#"):
+                continue
 
-    config["WIDTH"] = int(config["WIDTH"])
-    config["HEIGHT"] = int(config["HEIGHT"])
+            if "=" not in line:
+                raise ValueError(
+                    f"Invalid configuration line: {line}"
+                )
 
-    x, y = config["ENTRY"].split(",")
-    config["ENTRY"] = (int(x), int(y))
+            key, value = line.split("=", 1)
 
-    x, y = config["EXIT"].split(",")
-    config["EXIT"] = (int(x), int(y))
+            key = key.strip().upper()
+            value = value.strip()
 
-    config["PERFECT"] = (
-        config["PERFECT"] == "True"
-    )
-
+            if key in config:
+                raise ValueError(
+                    f"Duplicate configuration key: {key}"
+                )
+        config[key] = value
     return config

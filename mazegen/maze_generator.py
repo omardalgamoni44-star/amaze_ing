@@ -250,35 +250,53 @@ class MazeGenerator:
             if not opened:
                 break
 
-    def embed_42_pattern(self) -> None:
-        """Block out cells to draw a visible "42"
-        near the center, if the maze fits it."""
-        pat_h = len(self._PATTERN_42)
-        pat_w = len(self._PATTERN_42[0])
+    def embed_42_pattern(self) -> Set[Tuple[int, int]]:
 
-        if self.width < pat_w or self.height < pat_h:
-            return
+        pattern = set()
 
-        start_x = (self.width - pat_w) // 2
-        start_y = (self.height - pat_h) // 2
+        scale = scale = max(
+            1,
+            min(self.width, self.height) // 20
+        )
 
-        for r in range(pat_h):
-            for c in range(pat_w):
-                if self._PATTERN_42[r][c] == "█":
-                    x = start_x + c
-                    y = start_y + r
-                    pos = (x, y)
-                    if pos not in (self.entry, self.maze_exit):
-                        self.blocked_cells.add(pos)
-                        self.grid[y][x] = 15
-                        for direction in self.directions:
-                            self.add_wall(x, y, direction)
+        rows = [
+            "█ █  ███",
+            "█ █    █",
+            "███  ███",
+            "  █  █  ",
+            "  █  ███",
+        ]
+        pattern_height = len(rows)
+        pattern_width = len(rows[0])
+        start_x = (self.width - pattern_width) // 2
+        start_y = (self.height - pattern_height) // 2
+
+        for y, row in enumerate(rows):
+
+            for x, char in enumerate(row):
+
+                if char == "█":
+
+                    for dy in range(scale):
+
+                        for dx in range(scale):
+
+                            pattern.add(
+                                (
+                                    start_x + x * scale + dx,
+                                    start_y + y * scale + dy
+                                )
+                            )
+
+        return pattern
 
     def carve_perfect_maze(self) -> None:
         """Carve a perfect maze (single path, no loops)
         via randomized backtracking."""
-        self.embed_42_pattern()
-
+        if self.width >= 8 and self.height >= 5:
+            self.blocked_cells = self.embed_42_pattern()
+        else:
+            self.blocked_cells = set()
         start = self.entry
         visited: Set[Tuple[int, int]] = {start}
         stack: List[Tuple[int, int]] = [start]
@@ -302,7 +320,6 @@ class MazeGenerator:
         self.carve_perfect_maze()
         self.reduce_dead_ends()
         self.enforce_border_walls()
-        
 
     def _bfs_reachable(self, start: Tuple[int, int]) -> Set[Tuple[int, int]]:
         """Return the set of cells reachable
@@ -369,21 +386,42 @@ class MazeGenerator:
         return directions
 
     def export_maze(self, filename: str) -> None:
-        """Write the maze, entry, exit, and
-        solution path to an output file."""
+        """Export maze structure to hexadecimal format."""
+
         with open(filename, "w") as file:
+
             for y in range(self.height):
                 line = ""
+
                 for x in range(self.width):
-                    line += format(self.grid[y][x], "X")
+
+                    value = 0
+
+                    if self.has_wall(x, y, "N"):
+                        value |= 1
+
+                    if self.has_wall(x, y, "E"):
+                        value |= 2
+
+                    if self.has_wall(x, y, "S"):
+                        value |= 4
+
+                    if self.has_wall(x, y, "W"):
+                        value |= 8
+
+                    line += format(value, "X")
+
                 file.write(line + "\n")
 
             file.write("\n")
-            file.write(f"{self.entry[0]},{self.entry[1]}\n")
-            file.write(f"{self.maze_exit[0]},{self.maze_exit[1]}\n")
 
-            path = self.solve()
-            file.write("".join(self.path_to_directions(path)) + "\n")
+            file.write(
+                f"{self.entry[0]},{self.entry[1]}\n"
+            )
+
+            file.write(
+                f"{self.maze_exit[0]},{self.maze_exit[1]}\n"
+            )
 
     def rotate_wall_color(self) -> None:
         """Cycle to the next wall color in the palette."""
@@ -501,7 +539,9 @@ class MazeGenerator:
                         separator += empty_h
 
                     if x != self.width - 1:
-                        separator += WALL_COLORS[self.wall_color_index] + "╬" + RESET
+                        separator += WALL_COLORS[self.wall_color_index]
+                        + "╬"
+                        + RESET
 
                 separator += WALL_COLORS[self.wall_color_index] + "╣" + RESET
                 print(separator)
