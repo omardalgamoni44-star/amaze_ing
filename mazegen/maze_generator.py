@@ -539,9 +539,11 @@ class MazeGenerator:
                         separator += empty_h
 
                     if x != self.width - 1:
-                        separator += WALL_COLORS[self.wall_color_index]
-                        + "╬"
-                        + RESET
+                        separator += (
+                            WALL_COLORS[self.wall_color_index]
+                            + "╬"
+                            + RESET
+                        )
 
                 separator += WALL_COLORS[self.wall_color_index] + "╣" + RESET
                 print(separator)

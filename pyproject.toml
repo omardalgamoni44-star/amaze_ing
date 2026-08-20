@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "a_maze_ing"
+name = "mazegen"
 version = "1.0.0"
 description = "this is a maze generator project using python"
 readme = "README.md"
@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 
 authors = [
     {name = "Omar Dalgamoni", email = "omardalgamoni44@gmail.com"},
-    {name = "Ali Migdadi", email = " omardalgamoni44@gmail.com"}
+    {name = "Ali Migdadi", email = "aloosh.migdadi@gmail.com"}
 ]
 
 keywords = [
