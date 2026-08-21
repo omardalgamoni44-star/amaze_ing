@@ -153,16 +153,13 @@ def create_maze(
 
         maze.carve_pacman_maze()
 
-    print("Loops:", maze.count_independent_loops())
+    # print("Loops:", maze.count_independent_loops())
 
     return maze
-    
 
 
 def main() -> None:
-
     if len(sys.argv) != 2:
-
         print(
             "Usage: python3 a_maze_ing.py config.txt"
         )

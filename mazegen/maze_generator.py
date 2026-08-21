@@ -47,7 +47,6 @@ class MazeGenerator:
     a hexadecimal wall encoding."""
 
     directions: Dict[str, int] = {"N": 1, "E": 2, "S": 4, "W": 8}
-    
     opposite: Dict[str, str] = {"N": "S", "S": "N", "E": "W", "W": "E"}
 
     _FOUR = [
@@ -250,6 +249,7 @@ class MazeGenerator:
 
             if not opened:
                 break
+
     def _protected_cells(self) -> Set[Tuple[int, int]]:
         """Cells the "42" pattern must never cover: entry, exit,
         the four corners, and the center."""
@@ -286,7 +286,9 @@ class MazeGenerator:
                     visited.add(nb)
                     queue.append(nb)
 
-        all_cells = {(x, y) for y in range(self.height) for x in range(self.width)}
+        all_cells = {
+            (x, y) for y in range(self.height) for x in range(self.width)
+        }
         non_blocked = all_cells - pattern
         isolated = non_blocked - visited
 
@@ -299,7 +301,6 @@ class MazeGenerator:
     def embed_42_pattern(self) -> Set[Tuple[int, int]]:
 
         pattern = set()
-        
         scale = max(1, min(self.width, self.height) // 20)
 
         rows = [
@@ -341,8 +342,6 @@ class MazeGenerator:
             self.blocked_cells = self.embed_42_pattern()
         else:
             self.blocked_cells = set()
-
-
         if self.entry in self.blocked_cells:
             raise MazeGenerationError(
                 "Error: Entry cannot be inside the 42 pattern"
@@ -367,16 +366,33 @@ class MazeGenerator:
                 stack.append((next_x, next_y))
             else:
                 stack.pop()
-
         self.enforce_border_walls()
+
+    def add_extra_loops(self) -> None:
+        """Open random extra walls until at least a few loops exist."""
+        target = max(2, (self.width * self.height) // 6)
+        opened = 0
+        tries = 0
+        while opened < target and tries < target * 20:
+            tries += 1
+            x = self.rng.randrange(self.width)
+            y = self.rng.randrange(self.height)
+            if (x, y) in self.blocked_cells:
+                continue
+            direction = self.rng.choice(list(self.directions.keys()))
+            nb = self.neighbor(x, y, direction)
+            if nb is None or nb in self.blocked_cells:
+                continue
+            if self.has_wall(x, y, direction):
+                self.remove_wall(x, y, direction)
+                opened += 1
 
     def carve_pacman_maze(self) -> None:
         """Carve a loop-rich, low-dead-end maze
         suitable for a Pac-Man-like game."""
         self.carve_perfect_maze()
         self.reduce_dead_ends()
-        self._ensure_min_loops(2)
-        self._open_corners_and_center()
+        self.add_extra_loops()
         self.enforce_border_walls()
 
     def _bfs_reachable(self, start: Tuple[int, int]) -> Set[Tuple[int, int]]:
@@ -665,77 +681,6 @@ class MazeGenerator:
                 return False
 
         return True
-
-    def count_independent_loops(self) -> int:
-        """Count independent loops via edges - (reachable_nodes - 1)."""
-        reachable = self._bfs_reachable(self.entry)
-        edges = 0
-        for x, y in reachable:
-            for direction in ("E", "S"):
-                if not self.has_wall(x, y, direction):
-                    nb = self.neighbor(x, y, direction)
-                    if nb is not None and nb in reachable:
-                        edges += 1
-        return edges - (len(reachable) - 1)
-
-    def has_wide_open_area(self) -> bool:
-        """Check whether any fully-open 3x3 block of cells exists."""
-        for y in range(self.height - 2):
-            for x in range(self.width - 2):
-                cells = [(x + dx, y + dy) for dy in range(3) for dx in range(3)]
-                if any(c in self.blocked_cells for c in cells):
-                    continue
-                fully_open = True
-                for dy in range(3):
-                    for dx in range(3):
-                        cx, cy = x + dx, y + dy
-                        if dx < 2 and self.has_wall(cx, cy, "E"):
-                            fully_open = False
-                        if dy < 2 and self.has_wall(cx, cy, "S"):
-                            fully_open = False
-                if fully_open:
-                    return True
-        return False
-
-    def _ensure_min_loops(self, min_loops: int = 2, max_attempts: int = 500) -> None:
-        """Open extra walls at random until at least min_loops independent
-        loops exist, without creating a fully-open 3x3 block."""
-        attempts = 0
-        while self.count_independent_loops() < min_loops and attempts < max_attempts:
-            attempts += 1
-            x = self.rng.randrange(self.width)
-            y = self.rng.randrange(self.height)
-            if (x, y) in self.blocked_cells:
-                continue
-            direction = self.rng.choice(list(self.directions.keys()))
-            if not self.has_wall(x, y, direction):
-                continue
-            nb = self.neighbor(x, y, direction)
-            if nb is None or nb in self.blocked_cells:
-                continue
-            self.remove_wall(x, y, direction)
-            if self.has_wide_open_area():
-                self.add_wall(x, y, direction)
-
-    def _open_corners_and_center(self) -> None:
-        """Force the four corners and the center cell to be open corridors."""
-        targets = [
-            (0, 0),
-            (self.width - 1, 0),
-            (0, self.height - 1),
-            (self.width - 1, self.height - 1),
-            (self.width // 2, self.height // 2),
-        ]
-        for x, y in targets:
-            if (x, y) in self.blocked_cells:
-                continue
-            if self.get_open_neighbors(x, y):
-                continue
-            for direction in self.directions:
-                nb = self.neighbor(x, y, direction)
-                if nb is not None and nb not in self.blocked_cells:
-                    self.remove_wall(x, y, direction)
-                    break
 
 
 if __name__ == "__main__":

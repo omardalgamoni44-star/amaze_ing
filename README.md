@@ -514,13 +514,18 @@ The terminal interaction and project entry point are kept outside the reusable p
 
 ### Team Members
 
-- 
-- 
+- oaldalgm (Omar)
+- amigdadi (Ali)
 
 ### Roles
 
-- **Member 1:** 
-- **Member 2:** 
+- **oaldalgm (Omar):** Implemented the core maze-generation algorithm (randomized
+  DFS / recursive backtracking), the BFS shortest-path solver, and other core
+  `MazeGenerator` logic — wall representation, connectivity checks, dead-end
+  reduction, and loop creation.
+- **amigdadi (Ali):** Implemented configuration-file parsing and validation,
+  exception handling and error reporting, the `42` pattern embedding, and the
+  wall/pattern/path color-rotation features.
 - **Shared work:** integration, testing, debugging, and final project review.
 
 ### Initial Planning

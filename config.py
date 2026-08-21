@@ -32,5 +32,5 @@ def read_config(filename: str) -> Dict[str, str]:
                 raise ValueError(
                     f"Duplicate configuration key: {key}"
                 )
-        config[key] = value
+            config[key] = value
     return config
