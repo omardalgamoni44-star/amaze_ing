@@ -65,9 +65,9 @@ def validate_config(
     width = int(config["WIDTH"])
     height = int(config["HEIGHT"])
 
-    if width <= 0 or height <= 0:
+    if width < 2 or height < 2:
         raise ValueError(
-            "WIDTH and HEIGHT must be greater than zero"
+            "WIDTH and HEIGHT must be at least 2"
         )
 
     if width > 100 or height > 100:
@@ -153,7 +153,10 @@ def create_maze(
 
         maze.carve_pacman_maze()
 
+    print("Loops:", maze.count_independent_loops())
+
     return maze
+    
 
 
 def main() -> None:
@@ -270,7 +273,10 @@ def main() -> None:
         elif choice == "3":
             maze.rotate_wall_color()
         elif choice == "4":
-            maze.rotate_pattern_color()
+            if not maze.blocked_cells:
+                print("Error: There is no 42 pattern in this maze.")
+            else:
+                maze.rotate_pattern_color()
         elif choice == "5":
             maze.rotate_path_color()
         elif choice == "6":
