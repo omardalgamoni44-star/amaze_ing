@@ -251,16 +251,9 @@ class MazeGenerator:
                 break
 
     def _protected_cells(self) -> Set[Tuple[int, int]]:
-        """Cells the "42" pattern must never cover: entry, exit,
-        the four corners, and the center."""
         return {
             self.entry,
             self.maze_exit,
-            (0, 0),
-            (self.width - 1, 0),
-            (0, self.height - 1),
-            (self.width - 1, self.height - 1),
-            (self.width // 2, self.height // 2),
         }
 
     def _fold_or_reject_isolated(
@@ -312,8 +305,10 @@ class MazeGenerator:
         ]
         pattern_height = len(rows)
         pattern_width = len(rows[0])
-        start_x = (self.width - pattern_width) // 2
-        start_y = (self.height - pattern_height) // 2
+        scaled_width = pattern_width * scale
+        scaled_height = pattern_height * scale
+        start_x = (self.width - scaled_width) // 2
+        start_y = (self.height - scaled_height) // 2
 
         for y, row in enumerate(rows):
 
@@ -332,7 +327,13 @@ class MazeGenerator:
                                 )
                             )
 
-        pattern -= self._protected_cells()
+        protected = self._protected_cells()
+
+        if pattern & protected:
+            raise MazeGenerationError(
+                "Entry, exit, corners, or center cannot overlap the 42 pattern"
+            )
+
         return self._fold_or_reject_isolated(pattern)
 
     def carve_perfect_maze(self) -> None:
@@ -495,6 +496,13 @@ class MazeGenerator:
 
             file.write(
                 f"{self.maze_exit[0]},{self.maze_exit[1]}\n"
+            )
+
+            directions = self.path_to_directions(
+                self.solve()
+            )
+            file.write(
+                "".join(directions)
             )
 
     def rotate_wall_color(self) -> None:
